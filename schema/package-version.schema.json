@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cybrid-systems/aura-index/schema/package-version.schema.json",
+  "title": "Aura package version index entry",
+  "description": "草案。index/<name>.json 中每行一条，编码为 NDJSON。规范见 cybrid-systems/aura#5697。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "vers", "git", "commit", "tree", "yanked"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "包名；aura- 前缀保留给官方包" },
+    "vers": { "type": "string", "description": "semver，不含 v 前缀，例如 0.1.0" },
+    "git": { "type": "string", "format": "uri", "description": "源码仓库 HTTPS URL" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "tree": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "规范化源码树哈希" },
+    "deps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "req"],
+        "properties": {
+          "name": { "type": "string" },
+          "req": { "type": "string", "description": "版本约束，如 ^0.1" },
+          "optional": { "type": "boolean" }
+        }
+      }
+    },
+    "aura": { "type": "string", "description": "所需 Aura 版本约束，如 >=0.3.9" },
+    "caps": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["network", "io-read", "io-write", "exec", "ffi", "mutate", "self-evo"] }
+    },
+    "native": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target", "url", "sha256"],
+        "properties": {
+          "target": { "type": "string", "examples": ["linux-x86_64-gnu", "linux-arm64-gnu"] },
+          "url": { "type": "string", "format": "uri" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "sig": { "type": "string", "description": "ed25519:<签名>" },
+    "yanked": { "type": "boolean" }
+  }
+}

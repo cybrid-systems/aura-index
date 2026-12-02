@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "comment": "草案，字段以 cybrid-systems/aura#5697 为准。初始化阶段 keys 与镜像均为空。",
+  "dl-mirror": [],
+  "keys": []
+}
