@@ -37,6 +37,9 @@ PY
 fi
 if [ $# -ge 1 ]; then
   stage "$1" "$tmp/base"
+  # --base compares package lines only; the config under test is HEAD's
+  # (an older config.json may predate the current client rules)
+  cp "$tmp/head/config.json" "$tmp/base/config.json"
   python3 "$CHECKER" "$tmp/head" --base "$tmp/base"
 else
   python3 "$CHECKER" "$tmp/head"
