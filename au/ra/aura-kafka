@@ -1,0 +1,1 @@
+{"name":"aura-kafka","vers":"0.1.0","git":"https://github.com/cybrid-systems/aura-kafka","commit":"3621241b8c83c7d6c1e7e596c53494a4b7d1eecc","tree":"sha256:c18f272192d6766892bb26c427dae639db265ba981d8727bc0ce95ded51f2b09","aura":">=0.3.9","caps":["network","ffi"],"yanked":false}

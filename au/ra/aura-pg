@@ -1,0 +1,1 @@
+{"name":"aura-pg","vers":"0.1.0","git":"https://github.com/cybrid-systems/aura-pg","commit":"eb2ca76fb7707be2d1be5f732d21eac69b1fec05","tree":"sha256:ef9aa1cba5acbc63202632ebb0a2f2c71864bce722a531e22fe4403da5dabf05","aura":">=0.3.9","caps":["network"],"yanked":false}
