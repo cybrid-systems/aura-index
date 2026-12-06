@@ -17,7 +17,7 @@ schema/            # 单行 JSON Schema（参考）
 
 ## 签名
 
-`aura-` 前缀保留给官方包，必须由 `config.json` `keys` 里的某个 ed25519 公钥签名。`keys` 可以列多个公钥（CI 签名密钥 + 备用密钥），任一验证通过即可。CI 签名密钥只存在于组织 secret `AURA_INDEX_SIGNING_KEY`，仓库里只有公钥。
+`aura-` 前缀保留给官方包，必须由 `config.json` `keys` 里的某个 ed25519 公钥签名。`keys` 可以列多个公钥（CI 签名密钥 + 备用密钥），任一验证通过即可。CI 签名密钥只存在于本仓库的 Actions secret `AURA_INDEX_SIGNING_KEY`，仓库里只有公钥。
 
 ## 发布
 
