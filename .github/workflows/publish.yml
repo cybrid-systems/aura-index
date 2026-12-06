@@ -1,0 +1,78 @@
+# Publish one index pull request: copy its package files onto main, sign the
+# aura- lines that have no sig with the CI key (org secret
+# AURA_INDEX_SIGNING_KEY, PKCS#8 PEM or 64 hex seed), run the reference
+# checker with --base main, push to main, and close the pull request.
+# Started by a maintainer (workflow_dispatch needs write access); the pull
+# request's own code is never run, only its index files are copied.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: index pull request number
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: tools
+        run: |
+          python3 -m pip install --user --quiet cryptography
+          curl -fsSL https://raw.githubusercontent.com/cybrid-systems/aura/main/tools/pkg/check_index.py -o "$RUNNER_TEMP/check_index.py"
+      - name: take the package files of the pull request
+        env:
+          PR: ${{ inputs.pr }}
+        run: |
+          case "$PR" in ''|*[!0-9]*) echo "pr must be a number"; exit 1 ;; esac
+          git fetch --quiet origin "refs/pull/$PR/head:pr-head"
+          base=$(git merge-base main pr-head)
+          git diff --name-only --no-renames "$base" pr-head > "$RUNNER_TEMP/files"
+          cat "$RUNNER_TEMP/files"
+          [ -s "$RUNNER_TEMP/files" ] || { echo "the pull request changes nothing"; exit 1; }
+          while read -r f; do
+            case "$f" in
+              */*) ;;
+              *) echo "refusing: $f is not a package file"; exit 1 ;;
+            esac
+            case "$f" in
+              .*|schema/*) echo "refusing: $f is not a package file"; exit 1 ;;
+            esac
+            mkdir -p "$(dirname "$f")"
+            git show "pr-head:$f" > "$f"
+          done < "$RUNNER_TEMP/files"
+      - name: sign
+        env:
+          AURA_INDEX_SIGNING_KEY: ${{ secrets.AURA_INDEX_SIGNING_KEY }}
+        run: |
+          # shellcheck disable=SC2046
+          python3 .github/scripts/sign_index.py $(cat "$RUNNER_TEMP/files")
+      - name: check_index --base main
+        env:
+          CHECKER: ${{ runner.temp }}/check_index.py
+        run: |
+          git add -A
+          git -c user.name=aura-index-bot -c user.email=aura-index-bot@users.noreply.github.com \
+            commit --quiet -m "publish: index #${{ inputs.pr }}"
+          .github/scripts/ci_check.sh HEAD~1
+      - name: push and close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          git push origin HEAD:main
+          gh pr comment "$PR" --body "已签名并发布到 main：$(git rev-parse HEAD)"
+          gh pr close "$PR"

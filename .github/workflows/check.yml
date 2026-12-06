@@ -1,0 +1,38 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: tools
+        run: |
+          python3 -m pip install --user --quiet cryptography
+          curl -fsSL https://raw.githubusercontent.com/cybrid-systems/aura/main/tools/pkg/check_index.py -o "$RUNNER_TEMP/check_index.py"
+      - name: check_index (pull request; unsigned aura- lines dry-signed)
+        if: github.event_name == 'pull_request'
+        env:
+          CHECKER: ${{ runner.temp }}/check_index.py
+          DRY_SIGN: "1"
+        run: .github/scripts/ci_check.sh "${{ github.event.pull_request.base.sha }}"
+      - name: check_index (main)
+        if: github.event_name == 'push'
+        env:
+          CHECKER: ${{ runner.temp }}/check_index.py
+        run: |
+          if [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] &&
+             git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
+            .github/scripts/ci_check.sh "${{ github.event.before }}"
+          else
+            .github/scripts/ci_check.sh
+          fi

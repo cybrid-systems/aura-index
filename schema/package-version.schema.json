@@ -2,48 +2,136 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/cybrid-systems/aura-index/schema/package-version.schema.json",
   "title": "Aura package version index entry",
-  "description": "草案。index/<name>.json 中每行一条，编码为 NDJSON。规范见 cybrid-systems/aura#5697。",
+  "description": "单个包文件（稀疏路径，例如 au/ra/aura-pg）中每行一条，编码为 NDJSON。规范见 cybrid-systems/aura docs/pkg/index.md（#5697）。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "vers", "git", "commit", "tree", "yanked"],
+  "required": [
+    "name",
+    "vers",
+    "git",
+    "commit",
+    "tree",
+    "yanked"
+  ],
   "properties": {
-    "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "包名；aura- 前缀保留给官方包" },
-    "vers": { "type": "string", "description": "semver，不含 v 前缀，例如 0.1.0" },
-    "git": { "type": "string", "format": "uri", "description": "源码仓库 HTTPS URL" },
-    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-    "tree": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "规范化源码树哈希" },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "包名；aura- 前缀保留给官方包"
+    },
+    "vers": {
+      "type": "string",
+      "description": "semver，不含 v 前缀，例如 0.1.0"
+    },
+    "git": {
+      "type": "string",
+      "format": "uri",
+      "description": "源码仓库 HTTPS URL"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "tree": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "规范化源码树哈希"
+    },
     "deps": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "req"],
+        "required": [
+          "name",
+          "req"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "req": { "type": "string", "description": "版本约束，如 ^0.1" },
-          "optional": { "type": "boolean" }
+          "name": {
+            "type": "string"
+          },
+          "req": {
+            "type": "string",
+            "description": "版本约束，如 ^0.1"
+          },
+          "optional": {
+            "type": "boolean"
+          }
         }
       }
     },
-    "aura": { "type": "string", "description": "所需 Aura 版本约束，如 >=0.3.9" },
+    "aura": {
+      "type": "string",
+      "description": "所需 Aura 版本约束，如 >=0.3.9"
+    },
     "caps": {
       "type": "array",
-      "items": { "type": "string", "enum": ["network", "io-read", "io-write", "exec", "ffi", "mutate", "self-evo"] }
+      "items": {
+        "type": "string",
+        "enum": [
+          "network",
+          "io-read",
+          "io-write",
+          "exec",
+          "ffi",
+          "mutate",
+          "self-evo"
+        ]
+      }
     },
     "native": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["target", "url", "sha256"],
+        "required": [
+          "target",
+          "url",
+          "sha256"
+        ],
         "properties": {
-          "target": { "type": "string", "examples": ["linux-x86_64-gnu", "linux-arm64-gnu"] },
-          "url": { "type": "string", "format": "uri" },
-          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          "target": {
+            "type": "string",
+            "examples": [
+              "linux-x86_64-gnu",
+              "linux-arm64-gnu"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sig": {
+            "type": "string",
+            "pattern": "^ed25519:[0-9a-f]{128}$",
+            "description": "制品原始 SHA-256 的 ed25519 签名，须与 key 同时出现"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^ed25519:[0-9a-f]{64}$"
+          }
+        },
+        "dependentRequired": {
+          "sig": [
+            "key"
+          ],
+          "key": [
+            "sig"
+          ]
         }
       }
     },
-    "sig": { "type": "string", "description": "ed25519:<签名>" },
-    "yanked": { "type": "boolean" }
+    "sig": {
+      "type": "string",
+      "pattern": "^ed25519:[0-9a-f]{128}$",
+      "description": "去掉 sig 后规范 JSON 的 SHA-256 的 ed25519 签名；aura- 名字必填且须由 config.json keys 之一签名"
+    },
+    "yanked": {
+      "type": "boolean"
+    }
   }
 }
